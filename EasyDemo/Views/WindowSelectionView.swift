@@ -11,6 +11,17 @@ import SwiftUI
 struct WindowSelectionView: View {
     @Binding var selectedWindow: WindowInfo?
     @StateObject private var viewModel = WindowSelectionViewModel()
+    @State private var searchText = ""
+
+    var filteredWindows: [WindowInfo] {
+        if searchText.isEmpty {
+            return viewModel.windowCapture.availableWindows
+        } else {
+            return viewModel.windowCapture.availableWindows.filter { window in
+                window.displayName.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+    }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -25,6 +36,36 @@ struct WindowSelectionView: View {
                     .foregroundColor(.secondary)
             }
             .padding(.top, 30)
+
+            // Search Bar
+            if viewModel.windowCapture.hasScreenRecordingPermission && !viewModel.windowCapture.availableWindows.isEmpty {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.secondary)
+                    
+                    TextField("Search windows by name...", text: $searchText)
+                        .textFieldStyle(.plain)
+                        .autocorrectionDisabled()
+                    
+                    if !searchText.isEmpty {
+                        Button {
+                            searchText = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(8)
+                .background(Color(.controlBackgroundColor))
+                .cornerRadius(8)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+                )
+                .padding(.horizontal)
+            }
 
             // Loading, permission check, or window list
             if viewModel.windowCapture.isCheckingPermission {
@@ -81,7 +122,7 @@ struct WindowSelectionView: View {
                     // Window list
                     ScrollView {
                         LazyVStack(spacing: 12) {
-                            ForEach(viewModel.windowCapture.availableWindows) { window in
+                            ForEach(filteredWindows) { window in
                                 WindowRowView(window: window, isSelected: selectedWindow?.id == window.id)
                                     .onTapGesture {
                                         selectedWindow = window
