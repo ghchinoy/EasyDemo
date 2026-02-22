@@ -80,26 +80,14 @@ struct WindowAccessor: NSViewRepresentable {
         // Set minimum size for main window
         window.minSize = NSSize(width: UIConstants.Window.minWidth, height: UIConstants.Window.minHeight)
 
-        // Get screen dimensions and resize to maximum available size
-        if let screen = NSScreen.main {
-            let screenRect = screen.visibleFrame
-
-            // Use maximum available screen size (100%) for main window
-            let width = screenRect.width * UIConstants.Window.screenSizeMultiplier
-            let height = screenRect.height * UIConstants.Window.screenSizeMultiplier
-
-            // Ensure we don't go below minimum size
-            let finalWidth = max(width, UIConstants.Window.minWidth)
-            let finalHeight = max(height, UIConstants.Window.minHeight)
-
-            let newSize = NSSize(width: finalWidth, height: finalHeight)
-
-            // Position the window to fill the visible frame
-            window.setFrame(
-                NSRect(origin: screenRect.origin, size: newSize),
-                display: true,
-                animate: true
-            )
-        }
+        // Set default window size (e.g., 900x700) and center it
+        let defaultSize = NSSize(width: 900, height: 700)
+        
+        // Ensure we don't go below minimum size
+        let finalWidth = max(defaultSize.width, UIConstants.Window.minWidth)
+        let finalHeight = max(defaultSize.height, UIConstants.Window.minHeight)
+        
+        window.setContentSize(NSSize(width: finalWidth, height: finalHeight))
+        window.center()
     }
 }
